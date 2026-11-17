@@ -1,0 +1,6 @@
+.env.development
+.env.production
+
+.env
+.next
+node_modules
