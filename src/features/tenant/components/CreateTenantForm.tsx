@@ -62,7 +62,7 @@ export const CreateTenantForm: React.FC = () => {
           <p className="text-xs text-muted-foreground mt-1">
             Resolves locally to:{" "}
             <span className="font-mono text-primary font-medium">
-              {slug ? `${slug.toLowerCase()}.localhost:8080` : "your-slug.localhost:8080"}
+              {slug ? `${slug.toLowerCase()}.localhost:9080` : "your-slug.localhost:9080"}
             </span>
           </p>
           {errors.slug && <p className="text-xs text-rose-500 mt-1">{errors.slug.message}</p>}
