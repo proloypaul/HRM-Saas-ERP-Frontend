@@ -13,6 +13,18 @@ export const endpoints = {
       status: () => "/system/status",
       echo: () => "/system/echo",
     },
+    auth: {
+      register: () => "/auth/register",
+      login: () => "/auth/login",
+      logout: () => "/auth/logout",
+      refresh: () => "/auth/refresh",
+      forgotPassword: () => "/auth/forgot-password",
+      resetPassword: () => "/auth/reset-password",
+      verifyEmail: () => "/auth/verify-email",
+      me: () => "/auth/me",
+      tenants: () => "/auth/tenants",
+      switchTenant: () => "/auth/switch-tenant",
+    },
     platform: {
       tenants: {
         list: (page = 0, size = 20) => `/platform/tenants?page=${page}&size=${size}`,

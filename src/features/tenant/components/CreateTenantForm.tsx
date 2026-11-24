@@ -1,20 +1,37 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createTenantSchema, CreateTenantFormData } from "../schemas/tenantSchema";
 import { useCreateTenant } from "../hooks/useTenants";
 import { useRouter } from "next/navigation";
 
+/** Converts a company name string to a URL-safe slug */
+function generateSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/[\s]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 export const CreateTenantForm: React.FC = () => {
   const router = useRouter();
   const createTenantMutation = useCreateTenant();
+
+  /**
+   * Tracks whether the user has manually edited the slug field.
+   * We use a ref (not state) so toggling it does NOT trigger a re-render.
+   */
+  const slugManuallyEdited = useRef(false);
 
   const {
     register,
     handleSubmit,
     watch,
+    setValue,
     formState: { errors },
   } = useForm<CreateTenantFormData>({
     resolver: zodResolver(createTenantSchema),
@@ -24,12 +41,34 @@ export const CreateTenantForm: React.FC = () => {
       legalName: "",
       companyEmail: "",
       phone: "",
-      timezone: "UTC",
-      currency: "USD",
+      timezone: "Asia/Dhaka",
+      currency: "BDT",
     },
   });
 
+  const name = watch("name");
   const slug = watch("slug");
+
+  /**
+   * Auto-generate slug whenever the company name changes,
+   * but only while the user has not manually edited the slug field.
+   */
+  useEffect(() => {
+    if (!slugManuallyEdited.current) {
+      setValue("slug", generateSlug(name), { shouldValidate: true });
+    }
+  }, [name, setValue]);
+
+  /** Mark slug as manually edited so auto-generation stops. */
+  const handleSlugChange = () => {
+    slugManuallyEdited.current = true;
+  };
+
+  /** Reset to auto-generated slug based on the current company name. */
+  const handleResetSlug = () => {
+    slugManuallyEdited.current = false;
+    setValue("slug", generateSlug(name), { shouldValidate: true });
+  };
 
   const onSubmit = (data: CreateTenantFormData) => {
     createTenantMutation.mutate(data, {
@@ -55,16 +94,29 @@ export const CreateTenantForm: React.FC = () => {
         <div>
           <label className="block text-sm font-medium mb-1">Tenant Slug *</label>
           <input
-            {...register("slug")}
-            placeholder="acme"
+            {...register("slug", {
+              onChange: handleSlugChange,
+            })}
+            placeholder="acme-corporation"
             className="w-full px-3 py-2 border rounded-md text-sm bg-background font-mono"
           />
-          <p className="text-xs text-muted-foreground mt-1">
-            Resolves locally to:{" "}
-            <span className="font-mono text-primary font-medium">
-              {slug ? `${slug.toLowerCase()}.localhost:9080` : "your-slug.localhost:9080"}
-            </span>
-          </p>
+          <div className="flex items-center justify-between mt-1">
+            <p className="text-xs text-muted-foreground">
+              Resolves locally to:{" "}
+              <span className="font-mono text-primary font-medium">
+                {slug ? `${slug.toLowerCase()}.localhost:9080` : "your-slug.localhost:9080"}
+              </span>
+            </p>
+            {slugManuallyEdited.current && name && (
+              <button
+                type="button"
+                onClick={handleResetSlug}
+                className="text-xs text-primary underline underline-offset-2 hover:text-primary/80 ml-2 shrink-0"
+              >
+                ↺ Reset to auto-generated
+              </button>
+            )}
+          </div>
           {errors.slug && <p className="text-xs text-rose-500 mt-1">{errors.slug.message}</p>}
         </div>
 
@@ -95,7 +147,7 @@ export const CreateTenantForm: React.FC = () => {
             <label className="block text-sm font-medium mb-1">Phone</label>
             <input
               {...register("phone")}
-              placeholder="+1 555-0199"
+              placeholder="+88"
               className="w-full px-3 py-2 border rounded-md text-sm bg-background"
             />
           </div>
@@ -104,7 +156,7 @@ export const CreateTenantForm: React.FC = () => {
             <label className="block text-sm font-medium mb-1">Currency</label>
             <input
               {...register("currency")}
-              placeholder="USD"
+              placeholder="BDT"
               className="w-full px-3 py-2 border rounded-md text-sm bg-background"
             />
           </div>
