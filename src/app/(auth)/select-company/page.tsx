@@ -1,25 +1,45 @@
 "use client";
 
 import React, { useState } from "react";
-import { useAuth } from "@/features/auth/context/AuthContext";
 import { useRouter } from "next/navigation";
+import { useAuthStore } from "@/features/auth/store/useAuthStore";
+import { authApi } from "@/features/auth/api/authApi";
 
 export default function SelectCompanyPage() {
-  const { availableTenants, switchTenant, logout } = useAuth();
+  const router = useRouter();
+  const availableTenants = useAuthStore((state) => state.availableTenants);
+  const setAuth = useAuthStore((state) => state.setAuth);
+  const clearAuth = useAuthStore((state) => state.clearAuth);
+
   const [selectedTenantId, setSelectedTenantId] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const router = useRouter();
 
   const handleSelect = async (tenantId: string) => {
     setSelectedTenantId(tenantId);
     setIsSubmitting(true);
     setErrorMessage(null);
     try {
-      await switchTenant(tenantId);
+      const authResponse = await authApi.switchTenant({ tenantId });
+      setAuth(authResponse);
+      // Ensure tenant switch timestamp is recorded
+      const chosen = availableTenants.find((t) => t.tenantId === tenantId);
+      if (chosen) {
+        useAuthStore.getState().recordTenantSwitch(chosen, authResponse.accessToken);
+      }
+      router.push("/dashboard");
     } catch (err: any) {
       setErrorMessage(err.message || "Failed to switch company workspace");
       setIsSubmitting(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await authApi.logout();
+    } finally {
+      clearAuth();
+      router.push("/login");
     }
   };
 
@@ -64,7 +84,7 @@ export default function SelectCompanyPage() {
                   {membership.role}
                 </span>
                 <span className="text-primary opacity-0 group-hover:opacity-100 transition">
-                  →
+                  {selectedTenantId === membership.tenantId && isSubmitting ? "..." : "→"}
                 </span>
               </div>
             </button>
@@ -75,7 +95,7 @@ export default function SelectCompanyPage() {
       <div className="mt-8 pt-4 border-t flex justify-between items-center text-xs text-muted-foreground">
         <span>Logged in</span>
         <button
-          onClick={() => logout()}
+          onClick={handleLogout}
           className="text-rose-600 hover:underline font-medium"
         >
           Sign out

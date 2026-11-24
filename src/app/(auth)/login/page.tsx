@@ -5,7 +5,9 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import Link from "next/link";
-import { useAuth } from "@/features/auth/context/AuthContext";
+import { useRouter } from "next/navigation";
+import { authApi } from "@/features/auth/api/authApi";
+import { useAuthStore } from "@/features/auth/store/useAuthStore";
 
 const loginSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -15,7 +17,8 @@ const loginSchema = z.object({
 type LoginFormData = z.infer<typeof loginSchema>;
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const router = useRouter();
+  const setAuth = useAuthStore((state) => state.setAuth);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -35,7 +38,14 @@ export default function LoginPage() {
     setErrorMessage(null);
     setIsSubmitting(true);
     try {
-      await login(data);
+      const authResponse = await authApi.login(data);
+      setAuth(authResponse, "login");
+
+      if (!authResponse.activeTenant && authResponse.availableTenants.length > 1) {
+        router.push("/select-company");
+      } else {
+        router.push("/dashboard");
+      }
     } catch (err: any) {
       setErrorMessage(err.message || "Failed to authenticate. Please check credentials.");
     } finally {

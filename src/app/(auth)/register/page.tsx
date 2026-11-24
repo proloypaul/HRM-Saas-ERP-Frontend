@@ -5,7 +5,9 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import Link from "next/link";
-import { useAuth } from "@/features/auth/context/AuthContext";
+import { useRouter } from "next/navigation";
+import { authApi } from "@/features/auth/api/authApi";
+import { useAuthStore } from "@/features/auth/store/useAuthStore";
 
 const registerSchema = z.object({
   firstName: z.string().min(2, "First name must be at least 2 characters"),
@@ -32,7 +34,8 @@ function generateSlug(name: string): string {
 }
 
 export default function RegisterPage() {
-  const { register: registerUser } = useAuth();
+  const router = useRouter();
+  const setAuth = useAuthStore((state) => state.setAuth);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const slugManuallyEdited = useRef(false);
@@ -71,7 +74,9 @@ export default function RegisterPage() {
     setErrorMessage(null);
     setIsSubmitting(true);
     try {
-      await registerUser(data);
+      const authResponse = await authApi.register(data);
+      setAuth(authResponse, "register");
+      router.push("/dashboard");
     } catch (err: any) {
       setErrorMessage(err.message || "Registration failed. Please check inputs.");
     } finally {
