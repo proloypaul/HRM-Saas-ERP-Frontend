@@ -89,14 +89,20 @@ export default function TenantDashboardLayout({
             Administration
           </div>
           <div className="space-y-1">
-            <span className="flex items-center justify-between px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted/50 cursor-not-allowed opacity-60">
+            <Link
+              href="/dashboard/settings/roles"
+              className="flex items-center justify-between px-3 py-2 rounded-lg text-foreground hover:bg-muted/60 transition"
+            >
               <span>Roles & Access</span>
-              <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded">Phase 04</span>
-            </span>
-            <span className="flex items-center justify-between px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted/50 cursor-not-allowed opacity-60">
-              <span>Settings</span>
-              <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded">Phase 04</span>
-            </span>
+              <span className="text-[10px] bg-primary/10 text-primary font-semibold px-1.5 py-0.5 rounded">Active</span>
+            </Link>
+            <Link
+              href="/dashboard/settings/users"
+              className="flex items-center justify-between px-3 py-2 rounded-lg text-foreground hover:bg-muted/60 transition"
+            >
+              <span>Team & Assignments</span>
+              <span className="text-[10px] bg-primary/10 text-primary font-semibold px-1.5 py-0.5 rounded">Active</span>
+            </Link>
           </div>
         </nav>
 
