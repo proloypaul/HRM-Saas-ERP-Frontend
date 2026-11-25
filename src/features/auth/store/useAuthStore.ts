@@ -11,7 +11,6 @@ interface AuthState {
   user: UserResponse | null;
   activeTenant: TenantMembershipResponse | null;
   availableTenants: TenantMembershipResponse[];
-  accessToken: string | null;
   tokenType: TokenType | null;
   isAuthenticated: boolean;
 
@@ -23,9 +22,9 @@ interface AuthState {
 
   // Pure Synchronous Setters (No API Calls Inside Store)
   setAuth: (data: AuthResponse, actionType?: "login" | "register") => void;
-  setAccessToken: (token: string) => void;
   setActiveTenant: (tenant: TenantMembershipResponse) => void;
-  recordTenantSwitch: (tenant: TenantMembershipResponse, newAccessToken?: string) => void;
+  recordTenantSwitch: (tenant: TenantMembershipResponse) => void;
+  setRefreshTimestamp: () => void;
   clearAuth: () => void;
 }
 
@@ -35,7 +34,6 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       activeTenant: null,
       availableTenants: [],
-      accessToken: null,
       tokenType: null,
       isAuthenticated: false,
 
@@ -50,21 +48,12 @@ export const useAuthStore = create<AuthState>()(
           user: data.user,
           activeTenant: data.activeTenant || null,
           availableTenants: data.availableTenants || [],
-          accessToken: data.accessToken,
           tokenType: data.tokenType,
           isAuthenticated: true,
           loginTime: actionType === "login" ? now : state.loginTime,
           registerTime: actionType === "register" ? now : state.registerTime,
           lastTokenRefreshTime: now,
         }));
-      },
-
-      setAccessToken: (token: string) => {
-        set({
-          accessToken: token,
-          isAuthenticated: true,
-          lastTokenRefreshTime: new Date().toISOString(),
-        });
       },
 
       setActiveTenant: (tenant: TenantMembershipResponse) => {
@@ -74,13 +63,19 @@ export const useAuthStore = create<AuthState>()(
         });
       },
 
-      recordTenantSwitch: (tenant: TenantMembershipResponse, newAccessToken?: string) => {
-        set((state) => ({
+      recordTenantSwitch: (tenant: TenantMembershipResponse) => {
+        set({
           activeTenant: tenant,
-          accessToken: newAccessToken || state.accessToken,
           lastTenantSwitchTime: new Date().toISOString(),
-          lastTokenRefreshTime: newAccessToken ? new Date().toISOString() : state.lastTokenRefreshTime,
-        }));
+          lastTokenRefreshTime: new Date().toISOString(),
+        });
+      },
+
+      setRefreshTimestamp: () => {
+        set({
+          lastTokenRefreshTime: new Date().toISOString(),
+          isAuthenticated: true,
+        });
       },
 
       clearAuth: () => {
@@ -88,7 +83,6 @@ export const useAuthStore = create<AuthState>()(
           user: null,
           activeTenant: null,
           availableTenants: [],
-          accessToken: null,
           tokenType: null,
           isAuthenticated: false,
           loginTime: null,
@@ -105,7 +99,6 @@ export const useAuthStore = create<AuthState>()(
         user: state.user,
         activeTenant: state.activeTenant,
         availableTenants: state.availableTenants,
-        accessToken: state.accessToken,
         tokenType: state.tokenType,
         isAuthenticated: state.isAuthenticated,
         loginTime: state.loginTime,

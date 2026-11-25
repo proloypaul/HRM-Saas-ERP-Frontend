@@ -15,31 +15,19 @@ export const apiClient = axios.create({
   timeout: 10000,
 });
 
-// Attach Bearer Access Token from Zustand store
-apiClient.interceptors.request.use(
-  (config: InternalAxiosRequestConfig) => {
-    const token = useAuthStore.getState().accessToken;
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => Promise.reject(error)
-);
-
 // Concurrency queue for handling multiple 401s during token refresh
 let isRefreshing = false;
 let failedQueue: Array<{
-  resolve: (token: string) => void;
+  resolve: (value?: any) => void;
   reject: (error: any) => void;
 }> = [];
 
-const processQueue = (error: any, token: string | null = null) => {
+const processQueue = (error: any) => {
   failedQueue.forEach((prom) => {
     if (error) {
       prom.reject(error);
-    } else if (token) {
-      prom.resolve(token);
+    } else {
+      prom.resolve();
     }
   });
   failedQueue = [];
@@ -66,10 +54,7 @@ apiClient.interceptors.response.use(
       if (isRefreshing) {
         return new Promise((resolve, reject) => {
           failedQueue.push({
-            resolve: (newToken: string) => {
-              if (originalRequest.headers) {
-                originalRequest.headers.Authorization = `Bearer ${newToken}`;
-              }
+            resolve: () => {
               resolve(apiClient(originalRequest));
             },
             reject: (err: any) => {
@@ -83,21 +68,17 @@ apiClient.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        // Attempt silent refresh via HttpOnly cookie
-        const authData = await authApi.refresh();
-        const newAccessToken = authData.accessToken;
+        // Attempt silent refresh via HttpOnly refresh cookie.
+        // Server generates new access token and updates HttpOnly access cookie!
+        await authApi.refresh();
 
-        // Update Zustand store with the new access token and timestamp
-        useAuthStore.getState().setAccessToken(newAccessToken);
+        // Update refresh timestamp in Zustand store
+        useAuthStore.getState().setRefreshTimestamp();
 
-        processQueue(null, newAccessToken);
-
-        if (originalRequest.headers) {
-          originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
-        }
+        processQueue(null);
         return apiClient(originalRequest);
       } catch (refreshErr) {
-        processQueue(refreshErr, null);
+        processQueue(refreshErr);
         useAuthStore.getState().clearAuth();
 
         if (typeof window !== "undefined") {
