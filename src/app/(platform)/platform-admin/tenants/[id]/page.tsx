@@ -39,7 +39,7 @@ export default function TenantDetailsPage() {
       <div className="flex items-center justify-between">
         <div>
           <Link
-            href="/platform/tenants"
+            href="/platform-admin/tenants"
             className="text-xs text-muted-foreground hover:text-foreground mb-2 inline-block"
           >
             ← Back to Tenants

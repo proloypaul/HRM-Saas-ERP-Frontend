@@ -73,7 +73,7 @@ export const CreateTenantForm: React.FC = () => {
   const onSubmit = (data: CreateTenantFormData) => {
     createTenantMutation.mutate(data, {
       onSuccess: (createdTenant) => {
-        router.push(`/platform/tenants/${createdTenant.id}`);
+        router.push(`/platform-admin/tenants/${createdTenant.id}`);
       },
     });
   };

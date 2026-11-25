@@ -44,7 +44,7 @@ export const TenantTable: React.FC<TenantTableProps> = ({
             <tr key={t.id} className="hover:bg-muted/30 transition-colors">
               <td className="px-6 py-4 font-medium text-foreground">
                 <Link
-                  href={`/platform/tenants/${t.id}`}
+                  href={`/platform-admin/tenants/${t.id}`}
                   className="hover:underline text-primary font-semibold"
                 >
                   {t.name}
@@ -84,7 +84,7 @@ export const TenantTable: React.FC<TenantTableProps> = ({
               </td>
               <td className="px-6 py-4 text-right space-x-2">
                 <Link
-                  href={`/platform/tenants/${t.id}`}
+                  href={`/platform-admin/tenants/${t.id}`}
                   className="px-3 py-1.5 text-xs font-medium border rounded hover:bg-muted"
                 >
                   Manage

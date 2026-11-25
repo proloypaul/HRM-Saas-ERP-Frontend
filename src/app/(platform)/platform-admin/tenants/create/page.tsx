@@ -9,7 +9,7 @@ export default function CreateTenantPage() {
     <div className="container mx-auto py-8 px-4 max-w-4xl space-y-6">
       <div>
         <Link
-          href="/platform/tenants"
+          href="/platform-admin/tenants"
           className="text-xs text-muted-foreground hover:text-foreground mb-2 inline-block"
         >
           ← Back to Tenants

@@ -23,7 +23,7 @@ export default function PlatformTenantsPage() {
           </p>
         </div>
         <Link
-          href="/platform/tenants/create"
+          href="/platform-admin/tenants/create"
           className="px-4 py-2 bg-primary text-primary-foreground text-sm font-medium rounded-md hover:bg-primary/90 shadow-sm transition-colors"
         >
           + Register Company
