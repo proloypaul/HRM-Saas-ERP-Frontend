@@ -26,7 +26,7 @@ export interface TenantMembershipResponse {
 }
 
 export interface AuthResponse {
-  accessToken: string;
+  accessToken?: string | null;
   tokenType: TokenType;
   expiresIn: number;
   user: UserResponse;

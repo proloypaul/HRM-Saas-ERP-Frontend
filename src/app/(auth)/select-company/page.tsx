@@ -25,7 +25,7 @@ export default function SelectCompanyPage() {
       // Ensure tenant switch timestamp is recorded
       const chosen = availableTenants.find((t) => t.tenantId === tenantId);
       if (chosen) {
-        useAuthStore.getState().recordTenantSwitch(chosen, authResponse.accessToken);
+        useAuthStore.getState().recordTenantSwitch(chosen);
       }
       router.push("/dashboard");
     } catch (err: any) {
