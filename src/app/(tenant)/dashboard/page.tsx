@@ -47,7 +47,7 @@ export default function TenantDashboardPage() {
               ● Active Session
             </span>
             <span className="text-xs px-2.5 py-1 rounded-full bg-primary/10 text-primary font-medium">
-              Role: {activeTenant?.role || "EMPLOYEE"}
+              Roles: {activeTenant?.roles?.join(", ") || "EMPLOYEE"}
             </span>
           </div>
         </div>

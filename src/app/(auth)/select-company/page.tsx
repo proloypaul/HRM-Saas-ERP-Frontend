@@ -80,8 +80,13 @@ export default function SelectCompanyPage() {
                 </div>
               </div>
               <div className="flex items-center gap-2">
+                {membership.isOwner && (
+                  <span className="text-[10px] bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 font-semibold px-1.5 py-0.5 rounded">
+                    Owner
+                  </span>
+                )}
                 <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 font-medium text-slate-700 dark:text-slate-300">
-                  {membership.role}
+                  {membership.roles && membership.roles.length > 0 ? membership.roles.join(", ") : "Member"}
                 </span>
                 <span className="text-primary opacity-0 group-hover:opacity-100 transition">
                   {selectedTenantId === membership.tenantId && isSubmitting ? "..." : "→"}

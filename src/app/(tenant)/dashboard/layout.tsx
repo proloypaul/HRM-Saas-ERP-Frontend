@@ -90,6 +90,13 @@ export default function TenantDashboardLayout({
           </div>
           <div className="space-y-1">
             <Link
+              href="/dashboard/settings/subscription"
+              className="flex items-center justify-between px-3 py-2 rounded-lg text-foreground hover:bg-muted/60 transition"
+            >
+              <span>Subscription & Billing</span>
+              <span className="text-[10px] bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-semibold px-1.5 py-0.5 rounded">Active</span>
+            </Link>
+            <Link
               href="/dashboard/settings/roles"
               className="flex items-center justify-between px-3 py-2 rounded-lg text-foreground hover:bg-muted/60 transition"
             >
@@ -119,11 +126,18 @@ export default function TenantDashboardLayout({
 
           <div className="flex items-center justify-between text-xs">
             <div className="truncate">
-              <div className="font-semibold text-foreground truncate">
-                {user?.fullName || user?.email || "Guest User"}
+              <div className="font-semibold text-foreground truncate flex items-center gap-1.5">
+                <span>{user?.fullName || user?.email || "Guest User"}</span>
+                {activeTenant?.isOwner && (
+                  <span className="text-[10px] bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 font-semibold px-1 rounded">
+                    Owner
+                  </span>
+                )}
               </div>
-              <div className="text-muted-foreground capitalize">
-                {activeTenant?.role ? activeTenant.role.toLowerCase() : "Member"}
+              <div className="text-muted-foreground">
+                {activeTenant?.roles && activeTenant.roles.length > 0
+                  ? activeTenant.roles.join(", ")
+                  : "Member"}
               </div>
             </div>
             <button

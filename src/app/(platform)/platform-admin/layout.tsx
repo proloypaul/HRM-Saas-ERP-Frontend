@@ -24,6 +24,18 @@ export default function PlatformAdminLayout({
             >
               Company Workspaces
             </Link>
+            <Link
+              href="/platform-admin/plans"
+              className="text-muted-foreground hover:text-foreground font-medium transition"
+            >
+              Plans Catalog
+            </Link>
+            <Link
+              href="/platform-admin/subscriptions"
+              className="text-muted-foreground hover:text-foreground font-medium transition"
+            >
+              Subscriptions Ledger
+            </Link>
           </nav>
         </div>
       </div>

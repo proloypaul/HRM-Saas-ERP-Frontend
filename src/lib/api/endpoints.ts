@@ -44,6 +44,30 @@ export const endpoints = {
             `/platform/tenants/${tenantId}/domains/${domainId}`,
         },
       },
+      plans: {
+        list: () => "/plans",
+        byId: (id: string) => `/plans/${id}`,
+        create: () => "/plans",
+        update: (id: string) => `/plans/${id}`,
+        deactivate: (id: string) => `/plans/${id}`,
+      },
+      subscriptions: {
+        assign: (tenantId: string) => `/platform/subscriptions/${tenantId}/assign`,
+        activate: (tenantId: string) => `/platform/subscriptions/${tenantId}/activate`,
+        suspend: (tenantId: string, reason?: string) =>
+          `/platform/subscriptions/${tenantId}/suspend${reason ? `?reason=${encodeURIComponent(reason)}` : ""}`,
+        history: (tenantId: string) => `/platform/subscriptions/${tenantId}/history`,
+      },
+    },
+    subscription: {
+      publicPlans: () => "/plans/public",
+      planByCode: (code: string) => `/plans/code/${code}`,
+      mySubscription: () => "/subscription",
+      changePlan: () => "/subscription/change-plan",
+      cancel: () => "/subscription/cancel",
+      invoices: () => "/subscription/invoices",
+      usages: () => "/subscription/usages",
+      entitlements: () => "/subscription/entitlements",
     },
   },
 } as const;
