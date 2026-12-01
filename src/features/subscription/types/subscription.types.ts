@@ -91,48 +91,6 @@ export interface EntitlementSummary {
   usages: Record<string, number>;
 }
 
-export interface CreatePlanFeatureRequest {
-  featureCode: string;
-  name: string;
-  description?: string;
-  featureType: FeatureType;
-  limitValue?: number;
-  isEnabled: boolean;
-  metadata?: string;
-}
-
-export interface CreatePlanRequest {
-  code: string;
-  name: string;
-  description?: string;
-  priceMonthly: number;
-  priceYearly: number;
-  currency?: string;
-  trialPeriodDays?: number;
-  isActive?: boolean;
-  isPublic?: boolean;
-  sortOrder?: number;
-  features: CreatePlanFeatureRequest[];
-}
-
-export interface UpdatePlanRequest {
-  name: string;
-  description?: string;
-  priceMonthly: number;
-  priceYearly: number;
-  trialPeriodDays?: number;
-  isActive?: boolean;
-  isPublic?: boolean;
-  sortOrder?: number;
-  features: CreatePlanFeatureRequest[];
-}
-
-export interface AssignPlanRequest {
-  planId: string;
-  billingCycle: BillingCycle;
-  startTrial?: boolean;
-}
-
 export interface ChangeSubscriptionPlanRequest {
   newPlanId: string;
   billingCycle: BillingCycle;
