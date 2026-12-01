@@ -2,8 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { Menu, X } from "lucide-react";
 import { useAuthStore } from "@/features/auth/store/useAuthStore";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 export default function TenantDashboardLayout({
   children,
@@ -11,12 +12,18 @@ export default function TenantDashboardLayout({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const { user, activeTenant, availableTenants, isAuthenticated, clearAuth } = useAuthStore();
+  const pathname = usePathname();
+  const { user, activeTenant, availableTenants, clearAuth } = useAuthStore();
   const [mounted, setMounted] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [pathname]);
 
   if (!mounted) {
     return (
@@ -27,20 +34,62 @@ export default function TenantDashboardLayout({
   }
 
   return (
-    <div className="min-h-screen flex flex-col md:flex-row gap-6">
-      {/* Sidebar Navigation */}
-      <aside className="w-full md:w-64 shrink-0 bg-card border rounded-xl p-5 space-y-6 self-start shadow-sm">
-        {/* Workspace Brand / Header */}
-        <div>
-          <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-            Workspace
-          </div>
-          <div className="font-bold text-lg text-foreground mt-1 truncate">
+    <div className="min-h-screen flex flex-col lg:flex-row gap-6">
+      {/* Mobile / Tablet Top Bar */}
+      <header className="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-card border rounded-xl shadow-sm">
+        <div className="min-w-0">
+          <div className="font-bold text-sm text-foreground truncate">
             {activeTenant?.tenantName || "HRM ERP Workspace"}
           </div>
-          <div className="text-xs text-muted-foreground font-mono truncate">
+          <div className="text-[11px] text-muted-foreground font-mono truncate">
             {activeTenant ? `${activeTenant.tenantSlug}.localhost:9080` : "Multi-Tenant"}
           </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(true)}
+          aria-label="Open navigation menu"
+          className="p-2 rounded-lg border bg-background hover:bg-muted text-foreground transition"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+      </header>
+
+      {/* Mobile Backdrop */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Sidebar Navigation (Drawer on < lg, Sticky Sidebar on lg+) */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-50 w-72 lg:w-64 shrink-0 bg-card border lg:rounded-xl p-5 space-y-6 lg:self-start shadow-sm overflow-y-auto transition-transform duration-200 ease-in-out lg:sticky lg:top-6 lg:translate-x-0 ${
+          sidebarOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
+        }`}
+      >
+        {/* Workspace Brand / Header */}
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              Workspace
+            </div>
+            <div className="font-bold text-lg text-foreground mt-1 truncate">
+              {activeTenant?.tenantName || "HRM ERP Workspace"}
+            </div>
+            <div className="text-xs text-muted-foreground font-mono truncate">
+              {activeTenant ? `${activeTenant.tenantSlug}.localhost:9080` : "Multi-Tenant"}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(false)}
+            aria-label="Close navigation menu"
+            className="lg:hidden p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
         {/* Navigation Links */}
