@@ -1,4 +1,3 @@
-export type MembershipRole = "OWNER" | "ADMIN" | "HR_MANAGER" | "EMPLOYEE";
 export type MembershipStatus = "ACTIVE" | "INVITED" | "SUSPENDED";
 export type TokenType = "ACCOUNT_SCOPED" | "TENANT_SCOPED";
 
@@ -20,7 +19,8 @@ export interface TenantMembershipResponse {
   tenantId: string;
   tenantName: string;
   tenantSlug: string;
-  role: MembershipRole;
+  isOwner: boolean;
+  roles: string[];
   status: MembershipStatus;
   joinedAt: string;
 }

@@ -51,9 +51,24 @@ export default function WorkspaceUsersPage() {
                   <div className="text-xs text-muted-foreground">{user?.email}</div>
                 </td>
                 <td className="py-3.5 px-4">
-                  <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-primary/10 text-primary">
-                    {activeTenant?.role || "TENANT_ADMIN"}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-1">
+                    {activeTenant?.isOwner && (
+                      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+                        Owner
+                      </span>
+                    )}
+                    {activeTenant?.roles && activeTenant.roles.length > 0 ? (
+                      activeTenant.roles.map((r) => (
+                        <span key={r} className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-primary/10 text-primary">
+                          {r}
+                        </span>
+                      ))
+                    ) : (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-muted text-muted-foreground">
+                        EMPLOYEE
+                      </span>
+                    )}
+                  </div>
                 </td>
                 <td className="py-3.5 px-4">
                   <span className="inline-flex items-center gap-1.5 text-xs text-emerald-600 font-medium">

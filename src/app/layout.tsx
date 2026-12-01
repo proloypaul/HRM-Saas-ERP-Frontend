@@ -36,12 +36,6 @@ export default function RootLayout({
                     >
                       Workspace Dashboard
                     </a>
-                    <a
-                      href="/platform-admin"
-                      className="text-muted-foreground hover:text-foreground transition-colors"
-                    >
-                      Platform Console
-                    </a>
                   </nav>
                 </div>
                 <nav className="flex items-center gap-4 text-sm font-medium">

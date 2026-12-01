@@ -25,25 +25,15 @@ export const endpoints = {
       tenants: () => "/auth/tenants",
       switchTenant: () => "/auth/switch-tenant",
     },
-    platform: {
-      tenants: {
-        list: (page = 0, size = 20) => `/platform/tenants?page=${page}&size=${size}`,
-        create: () => "/platform/tenants",
-        byId: (id: string) => `/platform/tenants/${id}`,
-        bySlug: (slug: string) => `/platform/tenants/slug/${slug}`,
-        update: (id: string) => `/platform/tenants/${id}`,
-        suspend: (id: string) => `/platform/tenants/${id}/suspend`,
-        activate: (id: string) => `/platform/tenants/${id}/activate`,
-        delete: (id: string) => `/platform/tenants/${id}`,
-        domains: {
-          list: (tenantId: string) => `/platform/tenants/${tenantId}/domains`,
-          register: (tenantId: string) => `/platform/tenants/${tenantId}/domains`,
-          verify: (tenantId: string, domainId: string) =>
-            `/platform/tenants/${tenantId}/domains/${domainId}/verify`,
-          delete: (tenantId: string, domainId: string) =>
-            `/platform/tenants/${tenantId}/domains/${domainId}`,
-        },
-      },
+    subscription: {
+      publicPlans: () => "/plans/public",
+      planByCode: (code: string) => `/plans/code/${code}`,
+      mySubscription: () => "/subscription",
+      changePlan: () => "/subscription/change-plan",
+      cancel: () => "/subscription/cancel",
+      invoices: () => "/subscription/invoices",
+      usages: () => "/subscription/usages",
+      entitlements: () => "/subscription/entitlements",
     },
   },
 } as const;
