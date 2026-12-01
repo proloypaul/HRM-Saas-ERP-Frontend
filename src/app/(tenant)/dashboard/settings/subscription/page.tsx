@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { AlertCircle, Calendar, CreditCard, Layers, ShieldCheck, Zap } from "lucide-react";
 import {
   useCancelSubscription,
@@ -12,10 +13,18 @@ import {
 } from "@/features/subscription/hooks/useSubscription";
 import { SubscriptionBadge } from "@/features/subscription/components/SubscriptionBadge";
 import { PlanComparisonCards } from "@/features/subscription/components/PlanComparisonCards";
-import { UpgradeModal } from "@/features/subscription/components/UpgradeModal";
-import { CancelModal } from "@/features/subscription/components/CancelModal";
 import { InvoiceTable } from "@/features/subscription/components/InvoiceTable";
 import { BillingCycle, Plan } from "@/features/subscription/types/subscription.types";
+
+const UpgradeModal = dynamic(
+  () => import("@/features/subscription/components/UpgradeModal").then((m) => m.UpgradeModal),
+  { ssr: false }
+);
+
+const CancelModal = dynamic(
+  () => import("@/features/subscription/components/CancelModal").then((m) => m.CancelModal),
+  { ssr: false }
+);
 
 export default function TenantSubscriptionPage() {
   const { data: subscription, isLoading: subLoading, refetch: refetchSub } = useMySubscription();
