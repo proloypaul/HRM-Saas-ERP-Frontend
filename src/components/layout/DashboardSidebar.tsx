@@ -106,10 +106,17 @@ export function DashboardSidebar() {
               <span>Employees</span>
               <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded">Phase 06</span>
             </span>
-            <span className="flex items-center justify-between px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted/50 cursor-not-allowed opacity-60">
+            <Link
+              href="/dashboard/organization"
+              className={`flex items-center justify-between px-3 py-2 rounded-lg transition ${
+                pathname.startsWith("/dashboard/organization")
+                  ? "bg-primary/10 text-primary font-semibold"
+                  : "text-foreground hover:bg-muted/60"
+              }`}
+            >
               <span>Organization</span>
-              <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded">Phase 06</span>
-            </span>
+              <span className="text-[10px] bg-primary/10 text-primary font-semibold px-1.5 py-0.5 rounded">Active</span>
+            </Link>
             <span className="flex items-center justify-between px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted/50 cursor-not-allowed opacity-60">
               <span>Attendance</span>
               <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded">Phase 07</span>
