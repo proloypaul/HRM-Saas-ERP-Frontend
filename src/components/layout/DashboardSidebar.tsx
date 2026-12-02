@@ -106,17 +106,46 @@ export function DashboardSidebar() {
               <span>Employees</span>
               <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded">Phase 06</span>
             </span>
-            <Link
-              href="/dashboard/organization"
-              className={`flex items-center justify-between px-3 py-2 rounded-lg transition ${
-                pathname.startsWith("/dashboard/organization")
-                  ? "bg-primary/10 text-primary font-semibold"
-                  : "text-foreground hover:bg-muted/60"
-              }`}
-            >
-              <span>Organization</span>
-              <span className="text-[10px] bg-primary/10 text-primary font-semibold px-1.5 py-0.5 rounded">Active</span>
-            </Link>
+            <div className="space-y-1">
+              <Link
+                href="/dashboard/organization"
+                className={`flex items-center justify-between px-3 py-2 rounded-lg transition ${
+                  pathname.startsWith("/dashboard/organization")
+                    ? "bg-primary/10 text-primary font-semibold"
+                    : "text-foreground hover:bg-muted/60"
+                }`}
+              >
+                <span>Organization</span>
+                <span className="text-[10px] bg-primary/10 text-primary font-semibold px-1.5 py-0.5 rounded">Active</span>
+              </Link>
+              <div className="pl-4 ml-2 border-l border-border space-y-1 text-xs">
+                {[
+                  { href: "/dashboard/organization", label: "Settings & Locations", exact: true },
+                  { href: "/dashboard/organization/branches", label: "Branches" },
+                  { href: "/dashboard/organization/departments", label: "Departments" },
+                  { href: "/dashboard/organization/designations", label: "Designations" },
+                  { href: "/dashboard/organization/positions", label: "Positions & Reporting" },
+                  { href: "/dashboard/organization/structure", label: "Hierarchy Tree" },
+                ].map((sub) => {
+                  const isSubActive = sub.exact
+                    ? pathname === sub.href
+                    : pathname.startsWith(sub.href);
+                  return (
+                    <Link
+                      key={sub.href}
+                      href={sub.href}
+                      className={`block px-2.5 py-1.5 rounded-md transition ${
+                        isSubActive
+                          ? "bg-primary text-primary-foreground font-semibold shadow-sm"
+                          : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                      }`}
+                    >
+                      {sub.label}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
             <span className="flex items-center justify-between px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted/50 cursor-not-allowed opacity-60">
               <span>Attendance</span>
               <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded">Phase 07</span>
