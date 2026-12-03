@@ -2,9 +2,44 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Menu, X } from "lucide-react";
 import { useAuthStore } from "@/features/auth/store/useAuthStore";
 import { usePathname, useRouter } from "next/navigation";
+import navConfig from "@/config/dashboardNav.json";
+
+interface NavBadge {
+  text: string;
+  variant: "primary" | "emerald" | "muted";
+}
+
+interface NavSubItem {
+  id: string;
+  label: string;
+  href: string;
+  exact?: boolean;
+}
+
+interface NavItem {
+  id: string;
+  label: string;
+  href?: string;
+  exact?: boolean;
+  disabled?: boolean;
+  badge?: NavBadge;
+  children?: NavSubItem[];
+}
+
+interface NavSection {
+  id: string;
+  title: string | null;
+  items: NavItem[];
+}
+
+const BADGE_CLASSES: Record<NavBadge["variant"], string> = {
+  primary: "bg-primary/10 text-primary font-semibold",
+  emerald: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-semibold",
+  muted: "bg-muted text-muted-foreground",
+};
 
 export function DashboardSidebar() {
   const router = useRouter();
@@ -12,21 +47,36 @@ export function DashboardSidebar() {
   const { user, activeTenant, availableTenants, clearAuth } = useAuthStore();
   const [mounted, setMounted] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
+  // Auto-expand any collapsible group whose route is active, and close mobile drawer on navigation
   useEffect(() => {
     setSidebarOpen(false);
+    const sections = navConfig.sections as NavSection[];
+    sections.forEach((section) => {
+      section.items.forEach((item) => {
+        if (item.children && item.href && pathname.startsWith(item.href)) {
+          setExpandedGroups((prev) => ({ ...prev, [item.id]: true }));
+        }
+      });
+    });
   }, [pathname]);
+
+  const toggleGroup = (id: string) => {
+    setExpandedGroups((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   const tenantName = mounted
     ? activeTenant?.tenantName || "HRM ERP Workspace"
     : "HRM ERP Workspace";
-  const tenantDomain = mounted && activeTenant
-    ? `${activeTenant.tenantSlug}.localhost:9080`
-    : "Multi-Tenant";
+  const tenantDomain =
+    mounted && activeTenant ? `${activeTenant.tenantSlug}.localhost:9080` : "Multi-Tenant";
+
+  const sections = navConfig.sections as NavSection[];
 
   return (
     <>
@@ -85,125 +135,114 @@ export function DashboardSidebar() {
           </button>
         </div>
 
-        {/* Navigation Links */}
-        <nav className="space-y-1 text-sm font-medium">
-          <Link
-            href="/dashboard"
-            className={`flex items-center gap-3 px-3 py-2 rounded-lg transition ${
-              pathname === "/dashboard"
-                ? "bg-primary/10 text-primary font-semibold"
-                : "text-foreground hover:bg-muted/60"
-            }`}
-          >
-            <span>Overview</span>
-          </Link>
+        {/* Dynamic JSON-Driven Navigation */}
+        <nav className="space-y-2 text-sm font-medium">
+          {sections.map((section) => (
+            <div key={section.id} className="space-y-1">
+              {section.title && (
+                <div className="pt-2 pb-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider px-3">
+                  {section.title}
+                </div>
+              )}
 
-          <div className="pt-2 pb-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider px-3">
-            Core Modules
-          </div>
-          <div className="space-y-1">
-            <span className="flex items-center justify-between px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted/50 cursor-not-allowed opacity-60">
-              <span>Employees</span>
-              <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded">Phase 06</span>
-            </span>
-            <div className="space-y-1">
-              <Link
-                href="/dashboard/organization"
-                className={`flex items-center justify-between px-3 py-2 rounded-lg transition ${
-                  pathname.startsWith("/dashboard/organization")
-                    ? "bg-primary/10 text-primary font-semibold"
-                    : "text-foreground hover:bg-muted/60"
-                }`}
-              >
-                <span>Organization</span>
-                <span className="text-[10px] bg-primary/10 text-primary font-semibold px-1.5 py-0.5 rounded">Active</span>
-              </Link>
-              <div className="pl-4 ml-2 border-l border-border space-y-1 text-xs">
-                {[
-                  { href: "/dashboard/organization", label: "Settings & Locations", exact: true },
-                  { href: "/dashboard/organization/branches", label: "Branches" },
-                  { href: "/dashboard/organization/departments", label: "Departments" },
-                  { href: "/dashboard/organization/designations", label: "Designations" },
-                  { href: "/dashboard/organization/positions", label: "Positions & Reporting" },
-                  { href: "/dashboard/organization/structure", label: "Hierarchy Tree" },
-                ].map((sub) => {
-                  const isSubActive = sub.exact
-                    ? pathname === sub.href
-                    : pathname.startsWith(sub.href);
+              {section.items.map((item) => {
+                if (item.disabled || !item.href) {
                   return (
-                    <Link
-                      key={sub.href}
-                      href={sub.href}
-                      className={`block px-2.5 py-1.5 rounded-md transition ${
-                        isSubActive
-                          ? "bg-primary text-primary-foreground font-semibold shadow-sm"
-                          : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                      }`}
+                    <span
+                      key={item.id}
+                      className="flex items-center justify-between px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted/50 cursor-not-allowed opacity-60"
                     >
-                      {sub.label}
-                    </Link>
+                      <span>{item.label}</span>
+                      {item.badge && (
+                        <span className={`text-[10px] px-1.5 py-0.5 rounded ${BADGE_CLASSES[item.badge.variant]}`}>
+                          {item.badge.text}
+                        </span>
+                      )}
+                    </span>
                   );
-                })}
-              </div>
-            </div>
-            <span className="flex items-center justify-between px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted/50 cursor-not-allowed opacity-60">
-              <span>Attendance</span>
-              <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded">Phase 07</span>
-            </span>
-            <span className="flex items-center justify-between px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted/50 cursor-not-allowed opacity-60">
-              <span>Leave</span>
-              <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded">Phase 08</span>
-            </span>
-            <span className="flex items-center justify-between px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted/50 cursor-not-allowed opacity-60">
-              <span>Payroll</span>
-              <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded">Phase 09</span>
-            </span>
-          </div>
+                }
 
-          <div className="pt-2 pb-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider px-3">
-            Administration
-          </div>
-          <div className="space-y-1">
-            <Link
-              href="/dashboard/settings/subscription"
-              className={`flex items-center justify-between px-3 py-2 rounded-lg transition ${
-                pathname.startsWith("/dashboard/settings/subscription")
-                  ? "bg-primary/10 text-primary font-semibold"
-                  : "text-foreground hover:bg-muted/60"
-              }`}
-            >
-              <span>Subscription & Billing</span>
-              <span className="text-[10px] bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-semibold px-1.5 py-0.5 rounded">
-                Active
-              </span>
-            </Link>
-            <Link
-              href="/dashboard/settings/roles"
-              className={`flex items-center justify-between px-3 py-2 rounded-lg transition ${
-                pathname.startsWith("/dashboard/settings/roles")
-                  ? "bg-primary/10 text-primary font-semibold"
-                  : "text-foreground hover:bg-muted/60"
-              }`}
-            >
-              <span>Roles & Access</span>
-              <span className="text-[10px] bg-primary/10 text-primary font-semibold px-1.5 py-0.5 rounded">
-                Active
-              </span>
-            </Link>
-            <Link
-              href="/dashboard/settings/users"
-              className={`flex items-center justify-between px-3 py-2 rounded-lg transition ${
-                pathname.startsWith("/dashboard/settings/users")
-                  ? "bg-primary/10 text-primary font-semibold"
-                  : "text-foreground hover:bg-muted/60"
-              }`}
-            >
-              <span>Team & Assignments</span>
-              <span className="text-[10px] bg-primary/10 text-primary font-semibold px-1.5 py-0.5 rounded">
-                Active
-              </span>
-            </Link>
-          </div>
+                const isActive = item.exact
+                  ? pathname === item.href
+                  : pathname.startsWith(item.href);
+
+                // Collapsible group with sub-routes
+                if (item.children && item.children.length > 0) {
+                  const isExpanded = !!expandedGroups[item.id];
+                  return (
+                    <div key={item.id} className="space-y-1">
+                      <button
+                        type="button"
+                        onClick={() => toggleGroup(item.id)}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-lg transition ${
+                          isActive
+                            ? "bg-primary/10 text-primary font-semibold"
+                            : "text-foreground hover:bg-muted/60"
+                        }`}
+                      >
+                        <span>{item.label}</span>
+                        <span className="flex items-center gap-1.5">
+                          {item.badge && (
+                            <span className={`text-[10px] px-1.5 py-0.5 rounded ${BADGE_CLASSES[item.badge.variant]}`}>
+                              {item.badge.text}
+                            </span>
+                          )}
+                          {isExpanded ? (
+                            <ChevronDown className="w-4 h-4 text-muted-foreground" />
+                          ) : (
+                            <ChevronRight className="w-4 h-4 text-muted-foreground" />
+                          )}
+                        </span>
+                      </button>
+
+                      {isExpanded && (
+                        <div className="pl-4 ml-2 border-l border-border space-y-1 text-xs">
+                          {item.children.map((sub) => {
+                            const isSubActive = sub.exact
+                              ? pathname === sub.href
+                              : pathname.startsWith(sub.href);
+                            return (
+                              <Link
+                                key={sub.id}
+                                href={sub.href}
+                                className={`block px-2.5 py-1.5 rounded-md transition ${
+                                  isSubActive
+                                    ? "bg-primary text-primary-foreground font-semibold shadow-sm"
+                                    : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                                }`}
+                              >
+                                {sub.label}
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
+                // Standard link item
+                return (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    className={`flex items-center justify-between px-3 py-2 rounded-lg transition ${
+                      isActive
+                        ? "bg-primary/10 text-primary font-semibold"
+                        : "text-foreground hover:bg-muted/60"
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {item.badge && (
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded ${BADGE_CLASSES[item.badge.variant]}`}>
+                        {item.badge.text}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         {/* Company Switcher / User Profile Footer */}
