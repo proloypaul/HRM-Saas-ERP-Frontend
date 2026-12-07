@@ -1,0 +1,88 @@
+{
+  "sections": [
+    {
+      "id": "main",
+      "title": null,
+      "items": [
+        {
+          "id": "overview",
+          "label": "Overview",
+          "href": "/dashboard",
+          "exact": true
+        }
+      ]
+    },
+    {
+      "id": "core-modules",
+      "title": "Core Modules",
+      "items": [
+        {
+          "id": "employees",
+          "label": "Employees",
+          "href": "/dashboard/employees",
+          "badge": { "text": "Active", "variant": "primary" },
+          "children": [
+            { "id": "emp-directory", "label": "Directory", "href": "/dashboard/employees", "exact": true },
+            { "id": "emp-create", "label": "Onboard Employee", "href": "/dashboard/employees/create" }
+          ]
+        },
+        {
+          "id": "organization",
+          "label": "Organization",
+          "href": "/dashboard/organization",
+          "badge": { "text": "Active", "variant": "primary" },
+          "children": [
+            { "id": "org-settings", "label": "Settings & Locations", "href": "/dashboard/organization", "exact": true },
+            { "id": "org-branches", "label": "Branches", "href": "/dashboard/organization/branches" },
+            { "id": "org-departments", "label": "Departments", "href": "/dashboard/organization/departments" },
+            { "id": "org-designations", "label": "Designations", "href": "/dashboard/organization/designations" },
+            { "id": "org-positions", "label": "Positions & Reporting", "href": "/dashboard/organization/positions" },
+            { "id": "org-structure", "label": "Hierarchy Tree", "href": "/dashboard/organization/structure" }
+          ]
+        },
+        {
+          "id": "attendance",
+          "label": "Attendance",
+          "disabled": true,
+          "badge": { "text": "Phase 08", "variant": "muted" }
+        },
+        {
+          "id": "leave",
+          "label": "Leave",
+          "disabled": true,
+          "badge": { "text": "Phase 09", "variant": "muted" }
+        },
+        {
+          "id": "payroll",
+          "label": "Payroll",
+          "disabled": true,
+          "badge": { "text": "Phase 10", "variant": "muted" }
+        }
+      ]
+    },
+    {
+      "id": "administration",
+      "title": "Administration",
+      "items": [
+        {
+          "id": "subscription",
+          "label": "Subscription & Billing",
+          "href": "/dashboard/settings/subscription",
+          "badge": { "text": "Active", "variant": "emerald" }
+        },
+        {
+          "id": "roles",
+          "label": "Roles & Access",
+          "href": "/dashboard/settings/roles",
+          "badge": { "text": "Active", "variant": "primary" }
+        },
+        {
+          "id": "users",
+          "label": "Team & Assignments",
+          "href": "/dashboard/settings/users",
+          "badge": { "text": "Active", "variant": "primary" }
+        }
+      ]
+    }
+  ]
+}
