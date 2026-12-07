@@ -108,9 +108,8 @@ export function DashboardSidebar() {
 
       {/* Sidebar Navigation (Drawer on < lg, Sticky Sidebar on lg+) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 w-72 lg:w-64 shrink-0 bg-card border lg:rounded-xl p-5 space-y-6 lg:self-start shadow-sm overflow-y-auto transition-transform duration-200 ease-in-out lg:sticky lg:top-6 lg:translate-x-0 ${
-          sidebarOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
-        }`}
+        className={`fixed inset-y-0 left-0 z-50 w-72 lg:w-64 shrink-0 bg-card border lg:rounded-xl p-5 space-y-6 lg:self-start shadow-sm overflow-y-auto transition-transform duration-200 ease-in-out lg:sticky lg:top-6 lg:translate-x-0 ${sidebarOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
+          }`}
       >
         {/* Workspace Brand / Header */}
         <div className="flex items-start justify-between gap-2">
@@ -174,11 +173,10 @@ export function DashboardSidebar() {
                       <button
                         type="button"
                         onClick={() => toggleGroup(item.id)}
-                        className={`w-full flex items-center justify-between px-3 py-2 rounded-lg transition ${
-                          isActive
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-lg transition ${isActive
                             ? "bg-primary/10 text-primary font-semibold"
                             : "text-foreground hover:bg-muted/60"
-                        }`}
+                          }`}
                       >
                         <span>{item.label}</span>
                         <span className="flex items-center gap-1.5">
@@ -205,11 +203,10 @@ export function DashboardSidebar() {
                               <Link
                                 key={sub.id}
                                 href={sub.href}
-                                className={`block px-2.5 py-1.5 rounded-md transition ${
-                                  isSubActive
+                                className={`block px-2.5 py-1.5 rounded-md transition ${isSubActive
                                     ? "bg-primary text-primary-foreground font-semibold shadow-sm"
                                     : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                                }`}
+                                  }`}
                               >
                                 {sub.label}
                               </Link>
@@ -226,11 +223,10 @@ export function DashboardSidebar() {
                   <Link
                     key={item.id}
                     href={item.href}
-                    className={`flex items-center justify-between px-3 py-2 rounded-lg transition ${
-                      isActive
+                    className={`flex items-center justify-between px-3 py-2 rounded-lg transition ${isActive
                         ? "bg-primary/10 text-primary font-semibold"
                         : "text-foreground hover:bg-muted/60"
-                    }`}
+                      }`}
                   >
                     <span>{item.label}</span>
                     {item.badge && (

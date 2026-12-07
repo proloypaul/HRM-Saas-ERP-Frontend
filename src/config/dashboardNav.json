@@ -19,8 +19,12 @@
         {
           "id": "employees",
           "label": "Employees",
-          "disabled": true,
-          "badge": { "text": "Phase 07", "variant": "muted" }
+          "href": "/dashboard/employees",
+          "badge": { "text": "Active", "variant": "primary" },
+          "children": [
+            { "id": "emp-directory", "label": "Directory", "href": "/dashboard/employees", "exact": true },
+            { "id": "emp-create", "label": "Onboard Employee", "href": "/dashboard/employees/create" }
+          ]
         },
         {
           "id": "organization",
