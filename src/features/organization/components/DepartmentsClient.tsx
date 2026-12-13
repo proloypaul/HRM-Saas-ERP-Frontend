@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, FolderTree, Plus, Trash2 } from "lucide-react";
+import { AutoCodeButton } from "@/components/ui/AutoCodeButton";
 import {
   useBranches,
   useCreateDepartment,
@@ -65,7 +66,10 @@ export function DepartmentsClient() {
         <h2 className="font-bold text-sm">Create Department</h2>
         {error && <div className="p-3 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">{error}</div>}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <input required placeholder="Code (e.g. ENG)" value={code} onChange={(e) => setCode(e.target.value)} className="p-2.5 rounded-xl border bg-background font-mono uppercase" />
+          <div className="flex gap-1.5">
+            <input required placeholder="Code (e.g. ENG)" value={code} onChange={(e) => setCode(e.target.value)} className="w-full p-2.5 rounded-xl border bg-background font-mono uppercase" />
+            <AutoCodeButton prefix="DEPT" onGenerate={setCode} title="Auto-generate Department Code" />
+          </div>
           <input required placeholder="Department Name" value={name} onChange={(e) => setName(e.target.value)} className="p-2.5 rounded-xl border bg-background" />
           <select value={parentDepartmentId} onChange={(e) => setParentDepartmentId(e.target.value)} className="p-2.5 rounded-xl border bg-background">
             <option value="">No Parent (Root Department)</option>

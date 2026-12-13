@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
-import { ArrowLeft, Check, Sparkles, UserPlus } from "lucide-react";
+import { ArrowLeft, Check, UserPlus } from "lucide-react";
 import { useCreateEmployee } from "../hooks/useEmployees";
 import {
   useBranches,
@@ -13,7 +13,7 @@ import {
   useJobPositions,
 } from "@/features/organization/hooks/useOrganization";
 import { EmployeeStatus, EmploymentType } from "../types/employee.types";
-import { generateModuleCode } from "@/lib/utils/codeGenerator";
+import { AutoCodeButton } from "@/components/ui/AutoCodeButton";
 
 interface CreateEmployeeFormValues {
   employeeCode: string;
@@ -138,20 +138,17 @@ export function CreateEmployeeClient() {
                   {...register("employeeCode", { required: "Employee code is required" })}
                   className="w-full p-2.5 rounded-xl border bg-background font-mono uppercase"
                 />
-                <button
-                  type="button"
-                  onClick={() =>
-                    setValue("employeeCode", generateModuleCode("EMP"), {
+                <AutoCodeButton
+                  prefix="EMP"
+                  onGenerate={(code) =>
+                    setValue("employeeCode", code, {
                       shouldValidate: true,
                       shouldDirty: true,
                     })
                   }
-                  className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border bg-muted hover:bg-muted/80 font-semibold whitespace-nowrap"
                   title="Auto-generate Employee Code"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-primary" />
-                  <span>Auto</span>
-                </button>
+                  className="px-3"
+                />
               </div>
               {errors.employeeCode && (
                 <p className="text-destructive text-[11px]">{errors.employeeCode.message}</p>

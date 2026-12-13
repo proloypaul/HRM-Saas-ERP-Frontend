@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, GitBranch, Plus, Trash2 } from "lucide-react";
+import { AutoCodeButton } from "@/components/ui/AutoCodeButton";
 import { useBranches, useCreateBranch, useDeleteBranch } from "../hooks/useOrganization";
 import { BranchType } from "../types/organization.types";
 
@@ -51,7 +52,10 @@ export function BranchesClient() {
         <h2 className="font-bold text-sm">Add New Branch</h2>
         {error && <div className="p-3 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">{error}</div>}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <input required placeholder="Code (e.g. HQ-US)" value={code} onChange={(e) => setCode(e.target.value)} className="p-2.5 rounded-xl border bg-background font-mono uppercase" />
+          <div className="flex gap-1.5">
+            <input required placeholder="Code (e.g. HQ-US)" value={code} onChange={(e) => setCode(e.target.value)} className="w-full p-2.5 rounded-xl border bg-background font-mono uppercase" />
+            <AutoCodeButton prefix="BR" onGenerate={setCode} title="Auto-generate Branch Code" />
+          </div>
           <input required placeholder="Branch Name" value={name} onChange={(e) => setName(e.target.value)} className="p-2.5 rounded-xl border bg-background" />
           <select value={branchType} onChange={(e) => setBranchType(e.target.value as BranchType)} className="p-2.5 rounded-xl border bg-background">
             <option value="HEADQUARTERS">Headquarters</option>

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Briefcase, Link2, Plus, Trash2 } from "lucide-react";
+import { AutoCodeButton } from "@/components/ui/AutoCodeButton";
 import {
   useCreateJobPosition,
   useCreateReportingRelationship,
@@ -91,7 +92,10 @@ export function PositionsClient() {
       <form onSubmit={handleCreatePos} className="bg-card border rounded-2xl p-6 space-y-4 shadow-sm text-xs">
         <h2 className="font-bold text-sm">Create Job Position</h2>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <input required placeholder="Code (e.g. POS-ENG-01)" value={code} onChange={(e) => setCode(e.target.value)} className="p-2.5 rounded-xl border bg-background font-mono uppercase" />
+          <div className="flex gap-1.5">
+            <input required placeholder="Code (e.g. POS-ENG-01)" value={code} onChange={(e) => setCode(e.target.value)} className="w-full p-2.5 rounded-xl border bg-background font-mono uppercase" />
+            <AutoCodeButton prefix="POS" onGenerate={setCode} title="Auto-generate Position Code" />
+          </div>
           <input required placeholder="Position Title" value={title} onChange={(e) => setTitle(e.target.value)} className="p-2.5 rounded-xl border bg-background" />
           <select required value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} className="p-2.5 rounded-xl border bg-background">
             <option value="">Select Department *</option>
