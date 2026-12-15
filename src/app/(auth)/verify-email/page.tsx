@@ -1,37 +1,47 @@
 "use client";
 
-import React, { Suspense, useState, useEffect } from "react";
+import React, { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { authApi } from "@/features/auth/api/authApi";
 
 function VerifyEmailContent() {
   const searchParams = useSearchParams();
   const tokenParam = searchParams.get("token") || "";
+  const [manualToken, setManualToken] = useState("");
 
-  const [token, setToken] = useState(tokenParam);
-  const [status, setStatus] = useState<"idle" | "verifying" | "success" | "error">(
-    tokenParam ? "verifying" : "idle"
-  );
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const autoVerifyQuery = useQuery({
+    queryKey: ["verify-email", tokenParam],
+    queryFn: () => authApi.verifyEmail({ token: tokenParam }),
+    enabled: Boolean(tokenParam),
+    retry: false,
+    refetchOnWindowFocus: false,
+    staleTime: Infinity,
+  });
 
-  const executeVerification = async (verifyToken: string) => {
-    setStatus("verifying");
-    setErrorMessage(null);
-    try {
-      await authApi.verifyEmail({ token: verifyToken });
-      setStatus("success");
-    } catch (err: any) {
-      setStatus("error");
-      setErrorMessage(err.message || "Failed to verify email. The token may be expired or invalid.");
-    }
-  };
+  console.log("auth verification", autoVerifyQuery)
 
-  useEffect(() => {
-    if (tokenParam) {
-      executeVerification(tokenParam);
-    }
-  }, [tokenParam]);
+  const manualVerifyMutation = useMutation({
+    mutationFn: (token: string) => authApi.verifyEmail({ token }),
+  });
+
+  const isVerifying =
+    (Boolean(tokenParam) && autoVerifyQuery.isPending) ||
+    manualVerifyMutation.isPending;
+
+  const isSuccess =
+    (Boolean(tokenParam) && autoVerifyQuery.isSuccess) ||
+    manualVerifyMutation.isSuccess;
+
+  const error =
+    (Boolean(tokenParam) ? autoVerifyQuery.error : null) ||
+    manualVerifyMutation.error;
+
+  const errorMessage = error
+    ? (error as Error).message ||
+    "Failed to verify email. The token may be expired or invalid."
+    : null;
 
   return (
     <div className="bg-card p-8 border rounded-xl shadow-sm text-center">
@@ -42,14 +52,14 @@ function VerifyEmailContent() {
         </p>
       </div>
 
-      {status === "verifying" && (
+      {isVerifying && (
         <div className="py-6 space-y-2">
           <div className="animate-spin inline-block w-6 h-6 border-2 border-primary border-t-transparent rounded-full" />
           <p className="text-sm text-muted-foreground">Verifying email address...</p>
         </div>
       )}
 
-      {status === "success" && (
+      {isSuccess && (
         <div className="space-y-4 py-4">
           <div className="p-4 bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm rounded-md">
             Your email has been verified successfully!
@@ -63,7 +73,7 @@ function VerifyEmailContent() {
         </div>
       )}
 
-      {status === "error" && (
+      {!isVerifying && !isSuccess && errorMessage && (
         <div className="space-y-4 py-4">
           <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded-md">
             {errorMessage}
@@ -76,22 +86,22 @@ function VerifyEmailContent() {
         </div>
       )}
 
-      {status === "idle" && (
+      {!tokenParam && !isVerifying && !isSuccess && !errorMessage && (
         <div className="space-y-4 text-left">
           <div>
             <label className="block text-sm font-medium mb-1">Verification Token</label>
             <input
               type="text"
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
+              value={manualToken}
+              onChange={(e) => setManualToken(e.target.value)}
               placeholder="Paste verification token"
               className="w-full px-3 py-2 border rounded-md text-sm bg-background font-mono"
             />
           </div>
           <button
             type="button"
-            onClick={() => token && executeVerification(token)}
-            disabled={!token}
+            onClick={() => manualToken && manualVerifyMutation.mutate(manualToken)}
+            disabled={!manualToken}
             className="w-full py-2.5 px-4 bg-primary text-primary-foreground rounded-md text-sm font-medium hover:bg-primary/90 disabled:opacity-50 transition"
           >
             Verify Email

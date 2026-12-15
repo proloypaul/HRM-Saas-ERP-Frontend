@@ -3,7 +3,9 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, ChevronRight, Menu, X } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuthStore } from "@/features/auth/store/useAuthStore";
+import { authApi } from "@/features/auth/api/authApi";
 import { usePathname, useRouter } from "next/navigation";
 import navConfig from "@/config/dashboardNav.json";
 
@@ -44,7 +46,17 @@ const BADGE_CLASSES: Record<NavBadge["variant"], string> = {
 export function DashboardSidebar() {
   const router = useRouter();
   const pathname = usePathname();
+  const queryClient = useQueryClient();
   const { user, activeTenant, availableTenants, clearAuth } = useAuthStore();
+
+  const logoutMutation = useMutation({
+    mutationFn: () => authApi.logout(),
+    onSettled: () => {
+      clearAuth();
+      queryClient.clear();
+      router.push("/login");
+    },
+  });
   const [mounted, setMounted] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
@@ -269,13 +281,12 @@ export function DashboardSidebar() {
               </div>
             </div>
             <button
-              onClick={() => {
-                clearAuth();
-                router.push("/login");
-              }}
-              className="text-rose-600 hover:underline shrink-0 font-medium ml-2"
+              type="button"
+              onClick={() => logoutMutation.mutate()}
+              disabled={logoutMutation.isPending}
+              className="text-rose-600 hover:underline shrink-0 font-medium ml-2 disabled:opacity-50"
             >
-              Sign out
+              {logoutMutation.isPending ? "Signing out..." : "Sign out"}
             </button>
           </div>
         </div>
