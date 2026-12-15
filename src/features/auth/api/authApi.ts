@@ -77,10 +77,11 @@ export const authApi = {
     );
   },
 
-  verifyEmail: async (data: VerifyEmailRequest): Promise<void> => {
-    await apiClient.post<ApiResponse<void>>(
+  verifyEmail: async (data: VerifyEmailRequest): Promise<ApiResponse<void>> => {
+    const res = await apiClient.post<ApiResponse<void>>(
       endpoints.v1.auth.verifyEmail(),
       data
     );
+    return res?.data;
   },
 };

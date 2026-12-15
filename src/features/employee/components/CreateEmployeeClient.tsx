@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
 import { ArrowLeft, Check, UserPlus } from "lucide-react";
 import { useCreateEmployee } from "../hooks/useEmployees";
 import {
@@ -12,6 +13,23 @@ import {
   useJobPositions,
 } from "@/features/organization/hooks/useOrganization";
 import { EmployeeStatus, EmploymentType } from "../types/employee.types";
+import { AutoCodeButton } from "@/components/ui/AutoCodeButton";
+
+interface CreateEmployeeFormValues {
+  employeeCode: string;
+  firstName: string;
+  middleName?: string;
+  lastName: string;
+  workEmail: string;
+  workPhone?: string;
+  hireDate: string;
+  status: EmployeeStatus;
+  employmentType: EmploymentType;
+  branchId?: string;
+  departmentId?: string;
+  designationId?: string;
+  jobPositionId?: string;
+}
 
 export function CreateEmployeeClient() {
   const router = useRouter();
@@ -22,37 +40,58 @@ export function CreateEmployeeClient() {
   const { data: positions = [] } = useJobPositions();
 
   const [step, setStep] = useState<1 | 2>(1);
-  const [employeeCode, setEmployeeCode] = useState("");
-  const [firstName, setFirstName] = useState("");
-  const [middleName, setMiddleName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [workEmail, setWorkEmail] = useState("");
-  const [workPhone, setWorkPhone] = useState("");
 
-  const [hireDate, setHireDate] = useState(new Date().toISOString().slice(0, 10));
-  const [status, setStatus] = useState<EmployeeStatus>("ACTIVE");
-  const [employmentType, setEmploymentType] = useState<EmploymentType>("FULL_TIME");
-  const [branchId, setBranchId] = useState("");
-  const [departmentId, setDepartmentId] = useState("");
-  const [designationId, setDesignationId] = useState("");
-  const [jobPositionId, setJobPositionId] = useState("");
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    trigger,
+    formState: { errors },
+  } = useForm<CreateEmployeeFormValues>({
+    defaultValues: {
+      employeeCode: "",
+      firstName: "",
+      middleName: "",
+      lastName: "",
+      workEmail: "",
+      workPhone: "",
+      hireDate: new Date().toISOString().slice(0, 10),
+      status: "ACTIVE",
+      employmentType: "FULL_TIME",
+      branchId: "",
+      departmentId: "",
+      designationId: "",
+      jobPositionId: "",
+    },
+  });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleNextStep = async () => {
+    const valid = await trigger([
+      "employeeCode",
+      "workEmail",
+      "firstName",
+      "lastName",
+    ]);
+    if (valid) {
+      setStep(2);
+    }
+  };
+
+  const onSubmit = async (values: CreateEmployeeFormValues) => {
     const created = await createEmployee.mutateAsync({
-      employeeCode,
-      firstName,
-      middleName: middleName || undefined,
-      lastName,
-      workEmail,
-      workPhone: workPhone || undefined,
-      hireDate,
-      status,
-      employmentType,
-      branchId: branchId || undefined,
-      departmentId: departmentId || undefined,
-      designationId: designationId || undefined,
-      jobPositionId: jobPositionId || undefined,
+      employeeCode: values.employeeCode.trim().toUpperCase(),
+      firstName: values.firstName.trim(),
+      middleName: values.middleName?.trim() || undefined,
+      lastName: values.lastName.trim(),
+      workEmail: values.workEmail.trim(),
+      workPhone: values.workPhone?.trim() || undefined,
+      hireDate: values.hireDate,
+      status: values.status,
+      employmentType: values.employmentType,
+      branchId: values.branchId || undefined,
+      departmentId: values.departmentId || undefined,
+      designationId: values.designationId || undefined,
+      jobPositionId: values.jobPositionId || undefined,
     });
     router.push(`/dashboard/employees/${created.id}`);
   };
@@ -81,42 +120,82 @@ export function CreateEmployeeClient() {
         </button>
         <button
           type="button"
-          onClick={() => setStep(2)}
+          onClick={handleNextStep}
           className={`px-3 py-1.5 rounded-lg ${step === 2 ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`}
         >
           2. Organization Placement
         </button>
       </div>
 
-      <form onSubmit={handleSubmit} className="bg-card border rounded-2xl p-6 space-y-5 shadow-sm text-xs">
+      <form onSubmit={handleSubmit(onSubmit)} className="bg-card border rounded-2xl p-6 space-y-5 shadow-sm text-xs">
         {step === 1 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="font-semibold">Employee Code *</label>
-              <input required placeholder="EMP-001" value={employeeCode} onChange={(e) => setEmployeeCode(e.target.value)} className="w-full p-2.5 rounded-xl border bg-background font-mono uppercase" />
+              <div className="flex gap-2">
+                <input
+                  placeholder="EMP-001"
+                  {...register("employeeCode", { required: "Employee code is required" })}
+                  className="w-full p-2.5 rounded-xl border bg-background font-mono uppercase"
+                />
+                <AutoCodeButton
+                  prefix="EMP"
+                  onGenerate={(code) =>
+                    setValue("employeeCode", code, {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                    })
+                  }
+                  title="Auto-generate Employee Code"
+                  className="px-3"
+                />
+              </div>
+              {errors.employeeCode && (
+                <p className="text-destructive text-[11px]">{errors.employeeCode.message}</p>
+              )}
             </div>
             <div className="space-y-1">
               <label className="font-semibold">Work Email *</label>
-              <input required type="email" placeholder="jane@company.com" value={workEmail} onChange={(e) => setWorkEmail(e.target.value)} className="w-full p-2.5 rounded-xl border bg-background" />
+              <input
+                type="email"
+                placeholder="jane@company.com"
+                {...register("workEmail", { required: "Work email is required" })}
+                className="w-full p-2.5 rounded-xl border bg-background"
+              />
+              {errors.workEmail && (
+                <p className="text-destructive text-[11px]">{errors.workEmail.message}</p>
+              )}
             </div>
             <div className="space-y-1">
               <label className="font-semibold">First Name *</label>
-              <input required value={firstName} onChange={(e) => setFirstName(e.target.value)} className="w-full p-2.5 rounded-xl border bg-background" />
+              <input
+                {...register("firstName", { required: "First name is required" })}
+                className="w-full p-2.5 rounded-xl border bg-background"
+              />
+              {errors.firstName && (
+                <p className="text-destructive text-[11px]">{errors.firstName.message}</p>
+              )}
             </div>
             <div className="space-y-1">
               <label className="font-semibold">Last Name *</label>
-              <input required value={lastName} onChange={(e) => setLastName(e.target.value)} className="w-full p-2.5 rounded-xl border bg-background" />
+              <input
+                {...register("lastName", { required: "Last name is required" })}
+                className="w-full p-2.5 rounded-xl border bg-background"
+              />
+              {errors.lastName && (
+                <p className="text-destructive text-[11px]">{errors.lastName.message}</p>
+              )}
             </div>
             <div className="space-y-1">
               <label className="font-semibold">Middle Name</label>
-              <input value={middleName} onChange={(e) => setMiddleName(e.target.value)} className="w-full p-2.5 rounded-xl border bg-background" />
+              <input {...register("middleName")} className="w-full p-2.5 rounded-xl border bg-background" />
             </div>
             <div className="space-y-1">
               <label className="font-semibold">Work Phone</label>
-              <input value={workPhone} onChange={(e) => setWorkPhone(e.target.value)} className="w-full p-2.5 rounded-xl border bg-background" />
+              <input {...register("workPhone")} className="w-full p-2.5 rounded-xl border bg-background" />
             </div>
             <div className="sm:col-span-2 flex justify-end pt-2">
-              <button type="button" onClick={() => setStep(2)} className="px-4 py-2 rounded-xl bg-primary text-primary-foreground font-semibold">
+              <button type="button" onClick={handleNextStep} className="px-4 py-2 rounded-xl bg-primary text-primary-foreground font-semibold">
                 Next: Placement →
               </button>
             </div>
@@ -125,11 +204,18 @@ export function CreateEmployeeClient() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1">
               <label className="font-semibold">Hire Date *</label>
-              <input required type="date" value={hireDate} onChange={(e) => setHireDate(e.target.value)} className="w-full p-2.5 rounded-xl border bg-background" />
+              <input
+                type="date"
+                {...register("hireDate", { required: "Hire date is required" })}
+                className="w-full p-2.5 rounded-xl border bg-background"
+              />
+              {errors.hireDate && (
+                <p className="text-destructive text-[11px]">{errors.hireDate.message}</p>
+              )}
             </div>
             <div className="space-y-1">
               <label className="font-semibold">Employment Type</label>
-              <select value={employmentType} onChange={(e) => setEmploymentType(e.target.value as EmploymentType)} className="w-full p-2.5 rounded-xl border bg-background">
+              <select {...register("employmentType")} className="w-full p-2.5 rounded-xl border bg-background">
                 <option value="FULL_TIME">Full Time</option>
                 <option value="PART_TIME">Part Time</option>
                 <option value="CONTRACT">Contract</option>
@@ -138,35 +224,35 @@ export function CreateEmployeeClient() {
             </div>
             <div className="space-y-1">
               <label className="font-semibold">Initial Status</label>
-              <select value={status} onChange={(e) => setStatus(e.target.value as EmployeeStatus)} className="w-full p-2.5 rounded-xl border bg-background">
+              <select {...register("status")} className="w-full p-2.5 rounded-xl border bg-background">
                 <option value="ACTIVE">Active</option>
                 <option value="PROBATION">Probation</option>
               </select>
             </div>
             <div className="space-y-1">
               <label className="font-semibold">Branch</label>
-              <select value={branchId} onChange={(e) => setBranchId(e.target.value)} className="w-full p-2.5 rounded-xl border bg-background">
+              <select {...register("branchId")} className="w-full p-2.5 rounded-xl border bg-background">
                 <option value="">Select Branch</option>
                 {branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
               </select>
             </div>
             <div className="space-y-1">
               <label className="font-semibold">Department</label>
-              <select value={departmentId} onChange={(e) => setDepartmentId(e.target.value)} className="w-full p-2.5 rounded-xl border bg-background">
+              <select {...register("departmentId")} className="w-full p-2.5 rounded-xl border bg-background">
                 <option value="">Select Department</option>
                 {departments.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
               </select>
             </div>
             <div className="space-y-1">
               <label className="font-semibold">Designation</label>
-              <select value={designationId} onChange={(e) => setDesignationId(e.target.value)} className="w-full p-2.5 rounded-xl border bg-background">
+              <select {...register("designationId")} className="w-full p-2.5 rounded-xl border bg-background">
                 <option value="">Select Designation</option>
                 {designations.map((d) => <option key={d.id} value={d.id}>{d.title}</option>)}
               </select>
             </div>
             <div className="space-y-1 sm:col-span-2">
               <label className="font-semibold">Job Position</label>
-              <select value={jobPositionId} onChange={(e) => setJobPositionId(e.target.value)} className="w-full p-2.5 rounded-xl border bg-background">
+              <select {...register("jobPositionId")} className="w-full p-2.5 rounded-xl border bg-background">
                 <option value="">Select Job Position</option>
                 {positions.map((p) => <option key={p.id} value={p.id}>{p.title} ({p.code})</option>)}
               </select>

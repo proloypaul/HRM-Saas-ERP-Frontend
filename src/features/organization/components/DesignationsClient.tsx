@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Award, Plus, Trash2 } from "lucide-react";
+import { AutoCodeButton } from "@/components/ui/AutoCodeButton";
 import {
   useCreateDesignation,
   useDeleteDesignation,
@@ -51,7 +52,10 @@ export function DesignationsClient() {
         <h2 className="font-bold text-sm">Add Designation</h2>
         {error && <div className="p-3 rounded-lg bg-rose-50 text-rose-700 border border-rose-200">{error}</div>}
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-          <input required placeholder="Code (e.g. SR-ENG)" value={code} onChange={(e) => setCode(e.target.value)} className="p-2.5 rounded-xl border bg-background font-mono uppercase" />
+          <div className="flex gap-1.5">
+            <input required placeholder="Code (e.g. SR-ENG)" value={code} onChange={(e) => setCode(e.target.value)} className="w-full p-2.5 rounded-xl border bg-background font-mono uppercase" />
+            <AutoCodeButton prefix="DESG" onGenerate={setCode} title="Auto-generate Designation Code" />
+          </div>
           <input required placeholder="Title (e.g. Senior Engineer)" value={title} onChange={(e) => setTitle(e.target.value)} className="p-2.5 rounded-xl border bg-background" />
           <input type="number" min={1} max={20} placeholder="Level (1-20)" value={level} onChange={(e) => setLevel(Number(e.target.value))} className="p-2.5 rounded-xl border bg-background" />
           <input placeholder="Grade Band (e.g. L4)" value={gradeBand} onChange={(e) => setGradeBand(e.target.value)} className="p-2.5 rounded-xl border bg-background" />
