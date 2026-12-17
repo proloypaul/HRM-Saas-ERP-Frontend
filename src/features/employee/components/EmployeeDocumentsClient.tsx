@@ -88,7 +88,18 @@ export function EmployeeDocumentsClient({ id }: { id: string }) {
             <option value="CERTIFICATE">Certificate</option>
             <option value="OTHER">Other</option>
           </select>
-          <input required type="file" onChange={(e) => setFile(e.target.files?.[0] || null)} className="p-2 rounded-xl border bg-background" />
+          <label className="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-dashed border-primary/50 bg-primary/5 hover:bg-primary/10 cursor-pointer transition">
+            <span className="truncate text-foreground font-medium">
+              {file ? `${file.name} (${(file.size / 1024).toFixed(1)} KB)` : "Click to choose file (PDF, PNG, JPG)..."}
+            </span>
+            <Upload className="w-4 h-4 text-primary shrink-0" />
+            <input
+              required
+              type="file"
+              onChange={(e) => setFile(e.target.files?.[0] || null)}
+              className="sr-only"
+            />
+          </label>
         </div>
         <button type="submit" disabled={uploading} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground font-semibold">
           <Upload className="w-4 h-4" />

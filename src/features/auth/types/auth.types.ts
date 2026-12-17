@@ -66,3 +66,15 @@ export interface ResetPasswordRequest {
 export interface VerifyEmailRequest {
   token: string;
 }
+
+export interface InvitationDetailsResponse {
+  email: string;
+  fullName: string;
+  requiresPasswordSetup: boolean;
+}
+
+export interface AcceptInvitationRequest {
+  token: string;
+  newPassword: string;
+  confirmPassword: string;
+}

@@ -11,6 +11,8 @@ import {
   TenantMembershipResponse,
   UserResponse,
   VerifyEmailRequest,
+  InvitationDetailsResponse,
+  AcceptInvitationRequest,
 } from "../types/auth.types";
 
 export const authApi = {
@@ -83,5 +85,20 @@ export const authApi = {
       data
     );
     return res?.data;
+  },
+
+  getInvitationDetails: async (token: string): Promise<InvitationDetailsResponse> => {
+    const res = await apiClient.get<ApiResponse<InvitationDetailsResponse>>(
+      endpoints.v1.auth.invitationDetails(token)
+    );
+    return res.data.data;
+  },
+
+  acceptInvitation: async (data: AcceptInvitationRequest): Promise<AuthResponse> => {
+    const res = await apiClient.post<ApiResponse<AuthResponse>>(
+      endpoints.v1.auth.acceptInvitation(),
+      data
+    );
+    return res.data.data;
   },
 };
