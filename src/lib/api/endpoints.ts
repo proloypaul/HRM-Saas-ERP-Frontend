@@ -21,6 +21,8 @@ export const endpoints = {
       forgotPassword: () => "/auth/forgot-password",
       resetPassword: () => "/auth/reset-password",
       verifyEmail: () => "/auth/verify-email",
+      invitationDetails: (token: string) => `/auth/invitation-details?token=${encodeURIComponent(token)}`,
+      acceptInvitation: () => "/auth/accept-invitation",
       me: () => "/auth/me",
       tenants: () => "/auth/tenants",
       switchTenant: () => "/auth/switch-tenant",
