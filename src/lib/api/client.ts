@@ -2,9 +2,10 @@ import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
 import { ApiError } from "./types";
 import { useAuthStore } from "@/features/auth/store/useAuthStore";
 import { authApi } from "@/features/auth/api/authApi";
+import { ENV_CONFIG } from "@/config/config";
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:9080/api/v1";
+  ENV_CONFIG.API_BASE_URL;
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,

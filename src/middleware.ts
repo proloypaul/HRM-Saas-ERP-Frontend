@@ -15,7 +15,7 @@ export function middleware(request: NextRequest) {
   }
 
   // Redirect authenticated users away from /login or /register
-  if ((pathname === "/login" || pathname === "/register") && hasToken) {
+  if ((pathname === "/login" || pathname === "/register" || pathname === "/accept-invitation") && hasToken) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
@@ -23,5 +23,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/login", "/register"],
+  matcher: ["/dashboard/:path*", "/login", "/register", "/accept-invitation"],
 };

@@ -8,6 +8,7 @@ import { useAuthStore } from "@/features/auth/store/useAuthStore";
 import { authApi } from "@/features/auth/api/authApi";
 import { usePathname, useRouter } from "next/navigation";
 import navConfig from "@/config/dashboardNav.json";
+import { ENV_CONFIG } from "@/config/config";
 
 interface NavBadge {
   text: string;
@@ -86,7 +87,7 @@ export function DashboardSidebar() {
     ? activeTenant?.tenantName || "HRM ERP Workspace"
     : "HRM ERP Workspace";
   const tenantDomain =
-    mounted && activeTenant ? `${activeTenant.tenantSlug}.localhost:9080` : "Multi-Tenant";
+    mounted && activeTenant ? `${activeTenant.tenantSlug}.${ENV_CONFIG.DOMAIN_URL}` : "Multi-Tenant";
 
   const sections = navConfig.sections as NavSection[];
 
@@ -186,8 +187,8 @@ export function DashboardSidebar() {
                         type="button"
                         onClick={() => toggleGroup(item.id)}
                         className={`w-full flex items-center justify-between px-3 py-2 rounded-lg transition ${isActive
-                            ? "bg-primary/10 text-primary font-semibold"
-                            : "text-foreground hover:bg-muted/60"
+                          ? "bg-primary/10 text-primary font-semibold"
+                          : "text-foreground hover:bg-muted/60"
                           }`}
                       >
                         <span>{item.label}</span>
@@ -216,8 +217,8 @@ export function DashboardSidebar() {
                                 key={sub.id}
                                 href={sub.href}
                                 className={`block px-2.5 py-1.5 rounded-md transition ${isSubActive
-                                    ? "bg-primary text-primary-foreground font-semibold shadow-sm"
-                                    : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+                                  ? "bg-primary text-primary-foreground font-semibold shadow-sm"
+                                  : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
                                   }`}
                               >
                                 {sub.label}
@@ -236,8 +237,8 @@ export function DashboardSidebar() {
                     key={item.id}
                     href={item.href}
                     className={`flex items-center justify-between px-3 py-2 rounded-lg transition ${isActive
-                        ? "bg-primary/10 text-primary font-semibold"
-                        : "text-foreground hover:bg-muted/60"
+                      ? "bg-primary/10 text-primary font-semibold"
+                      : "text-foreground hover:bg-muted/60"
                       }`}
                   >
                     <span>{item.label}</span>
