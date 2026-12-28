@@ -43,8 +43,15 @@
         {
           "id": "attendance",
           "label": "Attendance",
-          "disabled": true,
-          "badge": { "text": "Phase 08", "variant": "muted" }
+          "href": "/dashboard/attendance",
+          "children": [
+            { "id": "att-overview", "label": "Overview & Punch", "href": "/dashboard/attendance", "exact": true },
+            { "id": "att-my", "label": "My Attendance", "href": "/dashboard/attendance/my-attendance" },
+            { "id": "att-daily", "label": "Daily Logs", "href": "/dashboard/attendance/daily" },
+            { "id": "att-monthly", "label": "Monthly Report", "href": "/dashboard/attendance/monthly" },
+            { "id": "att-shifts", "label": "Shifts", "href": "/dashboard/attendance/shifts" },
+            { "id": "att-adjustments", "label": "Adjustments", "href": "/dashboard/attendance/adjustments" }
+          ]
         },
         {
           "id": "leave",
