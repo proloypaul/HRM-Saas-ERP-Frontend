@@ -50,6 +50,10 @@
             { "id": "att-daily", "label": "Daily Logs", "href": "/dashboard/attendance/daily" },
             { "id": "att-monthly", "label": "Monthly Report", "href": "/dashboard/attendance/monthly" },
             { "id": "att-shifts", "label": "Shifts", "href": "/dashboard/attendance/shifts" },
+            { "id": "att-schedules", "label": "Work Schedules", "href": "/dashboard/attendance/schedules" },
+            { "id": "att-assignments", "label": "Shift Assignments", "href": "/dashboard/attendance/assignments" },
+            { "id": "att-holidays", "label": "Holidays", "href": "/dashboard/attendance/holidays" },
+            { "id": "att-policies", "label": "Policies", "href": "/dashboard/attendance/policies" },
             { "id": "att-adjustments", "label": "Adjustments", "href": "/dashboard/attendance/adjustments" }
           ]
         },

@@ -77,3 +77,49 @@ export function useCheckOutMutation() {
     },
   });
 }
+
+import { attendanceExtendedApi } from "../api/attendanceApi";
+
+export function useWorkSchedules() {
+  return useQuery({
+    queryKey: ["attendance", "schedules"],
+    queryFn: () => attendanceExtendedApi.listSchedules(),
+  });
+}
+
+export function useEmployeeShiftAssignments(employeeId: string) {
+  return useQuery({
+    queryKey: ["attendance", "assignments", employeeId],
+    queryFn: () => attendanceExtendedApi.listEmployeeAssignments(employeeId),
+    enabled: Boolean(employeeId),
+  });
+}
+
+export function useHolidayCalendars() {
+  return useQuery({
+    queryKey: ["attendance", "holiday-calendars"],
+    queryFn: () => attendanceExtendedApi.listHolidayCalendars(),
+  });
+}
+
+export function useHolidays(calendarId: string) {
+  return useQuery({
+    queryKey: ["attendance", "holidays", calendarId],
+    queryFn: () => attendanceExtendedApi.listHolidays(calendarId),
+    enabled: Boolean(calendarId),
+  });
+}
+
+export function useAttendancePolicies() {
+  return useQuery({
+    queryKey: ["attendance", "attendance-policies"],
+    queryFn: () => attendanceExtendedApi.listAttendancePolicies(),
+  });
+}
+
+export function useOvertimePolicies() {
+  return useQuery({
+    queryKey: ["attendance", "overtime-policies"],
+    queryFn: () => attendanceExtendedApi.listOvertimePolicies(),
+  });
+}

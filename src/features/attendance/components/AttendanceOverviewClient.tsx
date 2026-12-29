@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import Link from "next/link";
 import { Clock, LogIn, LogOut, Calendar, FileCheck, Layers, BarChart3 } from "lucide-react";
 import {
@@ -15,12 +15,23 @@ export function AttendanceOverviewClient() {
   const checkIn = useCheckInMutation();
   const checkOut = useCheckOutMutation();
   const { showToast } = useToast();
+  const idempotencyKeyRef = useRef<string | null>(null);
 
   const hasOpenSession = today?.sessions?.some((s) => s.sessionStatus === "OPEN") ?? false;
 
   const handleCheckIn = async () => {
-    await checkIn.mutateAsync({ idempotencyKey: crypto.randomUUID() });
-    showToast("Checked in successfully", "success");
+    if (checkIn.isPending) return;
+
+    const key = idempotencyKeyRef.current ?? crypto.randomUUID();
+    idempotencyKeyRef.current = key;
+
+    try {
+      await checkIn.mutateAsync({ idempotencyKey: key });
+      idempotencyKeyRef.current = null;
+      showToast("Checked in successfully", "success");
+    } catch {
+      showToast("Check-in failed. Please try again.", "error");
+    }
   };
 
   const handleCheckOut = async () => {

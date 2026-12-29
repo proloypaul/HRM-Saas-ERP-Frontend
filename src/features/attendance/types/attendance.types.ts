@@ -77,6 +77,8 @@ export interface MonthlyAttendanceReport {
 
 export interface Shift {
   id: string;
+  branchId?: string;
+  branchName?: string;
   code: string;
   name: string;
   description?: string;
@@ -103,4 +105,106 @@ export interface AttendanceAdjustment {
   status: AdjustmentStatus;
   reviewNotes?: string;
   createdAt: string;
+}
+
+export type DayOfWeek =
+  | "MONDAY"
+  | "TUESDAY"
+  | "WEDNESDAY"
+  | "THURSDAY"
+  | "FRIDAY"
+  | "SATURDAY"
+  | "SUNDAY";
+
+export type ShiftAssignmentType = "PERMANENT" | "TEMPORARY" | "ROTATIONAL";
+export type HolidayType = "PUBLIC" | "COMPANY" | "OPTIONAL";
+
+export interface WorkScheduleDay {
+  id?: string;
+  dayOfWeek: DayOfWeek;
+  isWorkingDay: boolean;
+  shiftId?: string;
+  shiftName?: string;
+  scheduledStartTime?: string;
+  scheduledEndTime?: string;
+  breakMinutes?: number;
+}
+
+export interface WorkSchedule {
+  id: string;
+  branchId?: string;
+  branchName?: string;
+  code: string;
+  name: string;
+  description?: string;
+  isDefault: boolean;
+  isActive: boolean;
+  days: WorkScheduleDay[];
+}
+
+export interface ShiftAssignment {
+  id: string;
+  employeeId: string;
+  employeeName: string;
+  employeeCode: string;
+  shiftId: string;
+  shiftName: string;
+  workScheduleId?: string;
+  workScheduleName?: string;
+  effectiveFrom: string;
+  effectiveTo?: string;
+  assignmentType: ShiftAssignmentType;
+  isActive: boolean;
+}
+
+export interface HolidayCalendar {
+  id: string;
+  code: string;
+  name: string;
+  description?: string;
+  isDefault: boolean;
+  isActive: boolean;
+}
+
+export interface Holiday {
+  id: string;
+  holidayCalendarId: string;
+  name: string;
+  holidayDate: string;
+  holidayType: HolidayType;
+  isRecurring: boolean;
+  description?: string;
+  isActive: boolean;
+}
+
+export interface AttendancePolicy {
+  id: string;
+  branchId?: string;
+  branchName?: string;
+  name: string;
+  isDefault: boolean;
+  allowMultipleCheckIns: boolean;
+  requireGeoLocation: boolean;
+  requireApprovalForAdjustment: boolean;
+  autoCheckoutHours?: number;
+  lateCalculationEnabled: boolean;
+  earlyDepartureCalculationEnabled: boolean;
+  halfDayThresholdMinutes: number;
+  absentThresholdMinutes: number;
+  isActive: boolean;
+}
+
+export interface OvertimePolicy {
+  id: string;
+  branchId?: string;
+  branchName?: string;
+  name: string;
+  calculationType: "DAILY" | "WEEKLY" | "BOTH";
+  dailyThresholdMinutes: number;
+  maxDailyOvertimeMinutes?: number;
+  roundingIncrementMinutes: number;
+  roundingMode: string;
+  isApprovalRequired: boolean;
+  isDefault: boolean;
+  isActive: boolean;
 }
